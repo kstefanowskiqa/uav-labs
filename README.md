@@ -2,7 +2,7 @@
 
 # UAV Labs
 
-Zestaw modułów inżynierskich w Pythonie skupionych wokół telemetrii, bezpieczeństwa lotu i walidacji danych dla systemów bezzałogowych (UAV), z naciskiem na czysty kod, testy jednostkowe (`pytest`) oraz automatyczne CI w GitHub Actions.
+Zestaw modułów inżynierskich w Pythonie skupionych wokół telemetrii, bezpieczeństwa lotu, planowania misji i sterowania dla systemów bezzałogowych (UAV), z naciskiem na czysty kod, testy jednostkowe (`pytest`), linting (`ruff`) oraz automatyczne CI w GitHub Actions.
 
 ## Moduły w repozytorium
 
@@ -23,8 +23,22 @@ Zestaw modułów inżynierskich w Pythonie skupionych wokół telemetrii, bezpie
 - Obliczanie odległości GPS od punktu startowego (*home*) wzorem Haversine'a.
 - Walidacja współrzędnych (`NaN`, zakresy szerokości/długości) oraz wykrywanie naruszeń promienia strefy i maksymalnej wysokości (`RADIUS_EXCEEDED`, `ALTITUDE_EXCEEDED`, `INVALID_COORDINATES`).
 
-## Uruchomienie testów lokalnie
+### 5. Integracja systemu – Kontroler lotu (`flight_controller_demo/`)
+- Łączy `BatteryMonitor`, `FlightStateMachine` i `GeofenceGuard` w jedną pętlę decyzyjną (`FlightController`).
+- Automatycznie wymusza przejście do `RETURN_TO_HOME` w przypadku krytycznego stanu baterii (`RTH_BATTERY_*`) lub naruszenia strefy lotu (`RTH_GEOFENCE_*`).
+
+### 6. Planer misji z waypointami (`mission_planner/`)
+- Waliduje listę punktów GPS (waypointów) względem `GeofenceGuard`.
+- Wylicza całkowity dystans trasy (z opcjonalnym powrotem do *home*), szacowany czas lotu oraz zużycie baterii.
+
+### 7. Symulator wysokości z regulatorem PID (`uav_sim_2d/`)
+- Prosty model symulacji utrzymania pułapu (`simulate_altitude_hold`) sterowany regulatorem `PIDController` z uwzględnieniem grawitacji i zakłóceń wiatrowych.
+
+## Jakość kodu i uruchamianie lokalne
+
+Konfiguracja testów i lintera znajduje się w `pyproject.toml`. Wszystkie sprawdzenia uruchamiają się automatycznie przy każdym `push` i `pull_request` w ramach workflow `.github/workflows/tests.yml`.
 
 ```bash
-pip install pytest
-pytest -v
+pip install pytest ruff
+ruff check .
+pytest
