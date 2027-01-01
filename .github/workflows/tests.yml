@@ -13,8 +13,4 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pytest
-<<<<<<< HEAD
       - run: pytest -v
-=======
-      - run: pytest -v
->>>>>>> 13a499e (Initial UAV Labs setup)
