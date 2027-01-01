@@ -40,10 +40,7 @@ def haversine_distance_m(p1: GeoPoint, p2: GeoPoint) -> float:
     dlat = math.radians(p2.lat_deg - p1.lat_deg)
     dlon = math.radians(p2.lon_deg - p1.lon_deg)
 
-    a = (
-        math.sin(dlat / 2.0) ** 2
-        + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2.0) ** 2
-    )
+    a = math.sin(dlat / 2.0) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2.0) ** 2
     c = 2.0 * math.atan2(math.sqrt(a), math.sqrt(1.0 - a))
     return EARTH_RADIUS_M * c
 

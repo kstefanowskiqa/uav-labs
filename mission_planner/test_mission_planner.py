@@ -11,7 +11,9 @@ def test_valid_mission_calculates_distance_and_battery():
         GeoPoint(lat_deg=52.2535, lon_deg=20.9010, alt_m=40.0),
     ]
 
-    summary = plan_mission(waypoints, guard=guard, cruise_speed_mps=5.0, battery_drain_pct_per_min=6.0)
+    summary = plan_mission(
+        waypoints, guard=guard, cruise_speed_mps=5.0, battery_drain_pct_per_min=6.0
+    )
 
     assert summary.is_valid is True
     assert summary.waypoint_count == 2

@@ -36,9 +36,7 @@ class BatteryStatusNode(Node):
             self.on_telemetry,
             10,
         )
-        self.get_logger().info(
-            f"BatteryStatusNode uruchomiony (cell_count={cell_count})."
-        )
+        self.get_logger().info(f"BatteryStatusNode uruchomiony (cell_count={cell_count}).")
 
     def on_telemetry(self, msg: BatteryState) -> None:
         # sensor_msgs/BatteryState.percentage bywa w zakresie 0.0–1.0

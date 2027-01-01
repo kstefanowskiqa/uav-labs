@@ -47,8 +47,7 @@ def test_analyze_rejects_corrupted_rows(tmp_path):
 def test_missing_columns_raises_value_error(tmp_path):
     log_file = tmp_path / "bad_header.csv"
     log_file.write_text(
-        "timestamp_s,altitude_m\n"
-        "0.0,1.0\n",
+        "timestamp_s,altitude_m\n0.0,1.0\n",
         encoding="utf-8",
     )
 

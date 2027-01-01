@@ -35,7 +35,5 @@ class BatteryMonitor:
         return BatteryAssessment(
             status=status,
             is_healthy=(status == "OK"),
-            requires_landing=(
-                status in {"CRITICAL", "LOW_VOLT", "TEMP_CRITICAL", "INVALID"}
-            ),
+            requires_landing=(status in {"CRITICAL", "LOW_VOLT", "TEMP_CRITICAL", "INVALID"}),
         )

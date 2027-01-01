@@ -1,4 +1,5 @@
 import math
+
 import pytest
 
 from geofence_guard.geofence_guard import (
