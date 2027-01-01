@@ -2,20 +2,29 @@
 
 # UAV Labs
 
-Moduł `battery_status.py` ocenia stan baterii drona na podstawie procentu, napięcia, temperatury i liczby cel (zwracając statusy takie jak `OK`, `LOW`, `CRITICAL`, `TEMP_CRITICAL` lub `INVALID`), a `test_battery_status.py` weryfikuje progi i przypadki brzegowe.
+Zestaw modułów inżynierskich w Pythonie skupionych wokół telemetrii, bezpieczeństwa lotu i walidacji danych dla systemów bezzałogowych (UAV), z naciskiem na czysty kod, testy jednostkowe (`pytest`) oraz automatyczne CI w GitHub Actions.
 
-## Struktura projektu
-- `battery_status.py` – logika oceny parametrów baterii i progów bezpieczeństwa.
-- `battery_monitor.py` – warstwa domenowa (`BatteryTelemetry`, `BatteryAssessment`, `BatteryMonitor`) niezależna od middleware.
-- `test_battery_status.py`, `test_battery_monitor.py` – testy jednostkowe i przypadki brzegowe (`pytest`).
+## Moduły w repozytorium
 
-## Roadmapa
-- [x] Logika progów baterii i walidacja danych (`NaN`, `inf`, zakresy)
-- [x] Testy automatyczne w GitHub Actions (CI)
-- [x] Warstwa domenowa `BatteryMonitor`
-- [ ] Integracja z węzłem ROS 2 (publisher/subscriber)
-- [ ] Symulacja w Gazebo
+### 1. Monitorowanie baterii (`battery_status.py`, `battery_monitor.py`, `ros2_battery_node.py`)
+- `battery_status.py` – ocena stanu baterii na podstawie procentu naładowania, napięcia, temperatury i liczby cel (`OK`, `LOW`, `CRITICAL`, `LOW_VOLT`, `TEMP_WARN`, `TEMP_CRITICAL`, `INVALID`) z walidacją wartości brzegowych (`NaN`, `inf`, ujemne wartości).
+- `battery_monitor.py` – warstwa domenowa (`BatteryTelemetry`, `BatteryAssessment`, `BatteryMonitor`) oddzielająca logikę progów od middleware.
+- `ros2_battery_node.py` – szkielet węzła ROS 2 (`BatteryStatusNode`) owijający `BatteryMonitor` pod tematy `/uav/battery_telemetry` i `/uav/battery_status`.
 
-Uruchomienie testów lokalnie:
+### 2. Analizator logów telemetrii CSV (`flight_log_analyzer/`)
+- Parser i walidator logów lotu (`timestamp_s`, `altitude_m`, `speed_mps`, `voltage_v`, `temperature_c`).
+- Odsiewa uszkodzone wiersze (brakujące pola, `NaN`/`inf`, ujemne czasy lub prędkości, niedodatnie napięcie) i wylicza czas lotu, maksymalną wysokość/prędkość, spadek napięcia oraz listę anomalii.
+
+### 3. Maszyna stanów lotu drona (`uav_flight_fsm/`)
+- Implementacja FSM (`IDLE → PREFLIGHT_CHECK → ARMED → IN_FLIGHT → RETURN_TO_HOME → LANDED`) z kontrolą dozwolonych przejść (`InvalidTransitionError`).
+- Blokuje uzbrojenie (`arm`), jeśli bateria jest poniżej progu lub nie przeszły testy czujników / blokady GPS.
+
+### 4. Monitor strefy lotu – Geofence (`geofence_guard/`)
+- Obliczanie odległości GPS od punktu startowego (*home*) wzorem Haversine'a.
+- Walidacja współrzędnych (`NaN`, zakresy szerokości/długości) oraz wykrywanie naruszeń promienia strefy i maksymalnej wysokości (`RADIUS_EXCEEDED`, `ALTITUDE_EXCEEDED`, `INVALID_COORDINATES`).
+
+## Uruchomienie testów lokalnie
+
 ```bash
+pip install pytest
 pytest -v
