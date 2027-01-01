@@ -1,3 +1,4 @@
+import math
 import random
 
 def battery_status(
@@ -6,7 +7,12 @@ def battery_status(
     temperature_c: float = 25.0,
     cell_count: int = 3,
 ) -> str:
-    """Return the safety status of a battery from its measurements."""
+    if not (
+        math.isfinite(percent)
+        and math.isfinite(voltage)
+        and math.isfinite(temperature_c)
+    ):
+        return "INVALID"
 
     min_safe_voltage = 3.5 * cell_count  # 10.5 V dla 3S, 14.0 V dla 4S
 
